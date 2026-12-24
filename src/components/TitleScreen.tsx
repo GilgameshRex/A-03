@@ -1,7 +1,6 @@
 import { Coins, Store, Volume2, VolumeX } from 'lucide-react';
 import type { DrillFocus, GameMode, SavedRecords } from '../game/types';
-
-const TITLE_ART_SRC = '/src/assets/images/title_sky_harbor_1798074259198.jpg';
+import TITLE_ART_SRC from '../assets/images/title_sky_harbor_1798074259198.jpg';
 
 interface TitleScreenProps {
   mode: GameMode;
