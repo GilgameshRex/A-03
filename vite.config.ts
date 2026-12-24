@@ -10,9 +10,6 @@ export default defineConfig(() => {
     plugins: [
       react(),
       tailwindcss(),
-      // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." (e.g. generate_image output) still resolve
-      // in production builds. Do not remove.
       {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
@@ -26,11 +23,29 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
+
+          // 自動將打包後的 "/src/assets/" 路徑替換為 "/A-03/src/assets/"
+          const fixAssetPaths = (dir: string) => {
+            if (!fs.existsSync(dir)) return;
+            for (const entry of fs.readdirSync(dir, {withFileTypes: true})) {
+              const fullPath = path.join(dir, entry.name);
+              if (entry.isDirectory()) {
+                fixAssetPaths(fullPath);
+              } else if (/\.(js|html|css)$/.test(entry.name)) {
+                const content = fs.readFileSync(fullPath, 'utf-8');
+                const updated = content
+                  .replace(/(["'`])\/src\/assets\//g, '$1/A-03/src/assets/')
+                  .replace(/url\(\/src\/assets\//g, 'url(/A-03/src/assets/');
+                if (content !== updated) {
+                  fs.writeFileSync(fullPath, updated, 'utf-8');
+                }
+              }
+            }
+          };
+          fixAssetPaths(distDir);
         },
       },
     ],
-    // Pre-bundle pre-installed React hook libraries at boot so lazy discovery
-    // with HMR disabled cannot split React across mismatched .vite/deps hashes.
     optimizeDeps: {
       include: ['react', 'react-dom', 'react-dom/client', 'lucide-react'],
     },
@@ -41,10 +56,7 @@ export default defineConfig(() => {
       },
     },
     server: {
-      // HMR is disabled in AI Studio via DISABLE_HMR env var.
-      // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',
-      // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
     },
   };
