@@ -24,7 +24,7 @@ export default defineConfig(() => {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
 
-          // 自動將打包後的 "/src/assets/" 路徑替換為 "/A-03/src/assets/"
+          // 針對所有可能出現的 src/assets 寫法進行全面替換
           const fixAssetPaths = (dir: string) => {
             if (!fs.existsSync(dir)) return;
             for (const entry of fs.readdirSync(dir, {withFileTypes: true})) {
@@ -32,10 +32,14 @@ export default defineConfig(() => {
               if (entry.isDirectory()) {
                 fixAssetPaths(fullPath);
               } else if (/\.(js|html|css)$/.test(entry.name)) {
-                const content = fs.readFileSync(fullPath, 'utf-8');
+                let content = fs.readFileSync(fullPath, 'utf-8');
                 const updated = content
+                  // 1. 處理 "/src/assets/ 或 '/src/assets/ 或 `/src/assets/
                   .replace(/(["'`])\/src\/assets\//g, '$1/A-03/src/assets/')
-                  .replace(/url\(\/src\/assets\//g, 'url(/A-03/src/assets/');
+                  // 2. 處理相對路徑 "./src/assets/" 或 "src/assets/"
+                  .replace(/(["'`])\.?\/?src\/assets\//g, '$1/A-03/src/assets/')
+                  // 3. 處理 CSS 裡的 url(/src/assets/...)
+                  .replace(/url\(["']?\/?src\/assets\//g, 'url(/A-03/src/assets/');
                 if (content !== updated) {
                   fs.writeFileSync(fullPath, updated, 'utf-8');
                 }
@@ -61,3 +65,4 @@ export default defineConfig(() => {
     },
   };
 });
+
