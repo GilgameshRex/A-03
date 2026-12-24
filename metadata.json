@@ -1,0 +1,6 @@
+{
+  "name": "字風航線 Wordwind",
+  "description": "一款結合復古空中郵差與燈塔防衛的英文輸入法打字練習遊戲，提供航線防衛、快打衝刺與盲打練習三種模式。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
